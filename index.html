@@ -4415,14 +4415,27 @@
     "use strict";
     /* =============== STATE =============== */
     var LS_KEY = "workout-plan-v1";
+    var pendingToast = null;
+    var reloading = false, saveWarned = false;
     var store = {};
-    try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
-    if (!store.days) store.days = {};
+    (function loadStore() {
+      var raw = null;
+      try { raw = localStorage.getItem(LS_KEY); } catch (e) {}
+      if (!raw) return;
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) { store = parsed; return; }
+      } catch (e) {}
+      try { if (!localStorage.getItem(LS_KEY + "-corrupt-backup")) localStorage.setItem(LS_KEY + "-corrupt-backup", raw); } catch (e) {}
+      pendingToast = "Saved progress looked damaged — a backup was kept and the tracker started fresh. Use Import in Metrics to restore a backup.";
+      store = {};
+    })();
+    if (!store.days || typeof store.days !== "object" || Array.isArray(store.days)) store.days = {};
     if (typeof store.coach !== "boolean") store.coach = true;
     if (typeof store.coachVoice !== "string") store.coachVoice = "";
     if (typeof store.timerSounds !== "boolean") store.timerSounds = true;
     if (store.view !== "metrics" && store.view !== "workout") store.view = "workout";
-    if (typeof store.rate !== "number" || !(store.rate > 0)) store.rate = 1;
+    if (typeof store.rate !== "number" || !isFinite(store.rate) || !(store.rate > 0)) store.rate = 1;
     function dateISO(d) {
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     }
@@ -4431,17 +4444,17 @@
        it exists in the tracker, and phase 0 is anchored to it. */
     var START_ISO = "2026-10-18";
     var START_DATE = new Date(2026, 9, 18);
-    if (typeof store.phase !== "number" || store.phase < 0 || store.phase > 2) store.phase = 0;
+    if (typeof store.phase !== "number" || !isFinite(store.phase) || store.phase < 0 || store.phase > 2 || Math.floor(store.phase) !== store.phase) store.phase = 0;
     if (!store.phaseStart) store.phaseStart = START_ISO;
-    if (typeof store.maintRounds !== "number") store.maintRounds = 0;
-    if (!store.calAssign) store.calAssign = {};
+    if (typeof store.maintRounds !== "number" || !isFinite(store.maintRounds) || store.maintRounds < 0) store.maintRounds = 0;
+    if (!store.calAssign || typeof store.calAssign !== "object" || Array.isArray(store.calAssign)) store.calAssign = {};
     /* floating full-rest marks: ISO date -> true, at most one per
        Sunday–Saturday week. A per-date overlay on the unchanged week
        templates — a marked date serves no strength session (the queue
        skips it) and no cardio at all; its lesson is unaffected. Stored
        in the same payload, so export/import carries the marks. */
     if (!store.fullRest || typeof store.fullRest !== "object" || Array.isArray(store.fullRest)) store.fullRest = {};
-    if (!store.phaseStarts || typeof store.phaseStarts !== "object") store.phaseStarts = {};
+    if (!store.phaseStarts || typeof store.phaseStarts !== "object" || Array.isArray(store.phaseStarts)) store.phaseStarts = {};
     if (store.phase === 0) store.phaseStart = START_ISO;   // phase 0 begins on the tracker start date
     store.phaseStarts[0] = START_ISO;
     if (store.phase > 0) {
@@ -4458,8 +4471,10 @@
     });
     function initDayDefaults() {
       PLAN.forEach(function (d) {
-        if (!store.days[d.id]) store.days[d.id] = { ep: 0, pos: 0, sDone: false, wDone: false };
+        if (!store.days[d.id] || typeof store.days[d.id] !== "object" || Array.isArray(store.days[d.id])) store.days[d.id] = { ep: 0, pos: 0, sDone: false, wDone: false };
         var st = store.days[d.id];
+        if (typeof st.ep !== "number" || !isFinite(st.ep) || st.ep < 0) st.ep = 0;
+        if (typeof st.pos !== "number" || !isFinite(st.pos) || st.pos < 0) st.pos = 0;
         if (typeof st.bb !== "boolean") st.bb = false;
         if (!st.mode) st.mode = "walk";
         if (typeof st.rowInt !== "boolean") st.rowInt = false;
@@ -4472,7 +4487,7 @@
            the day pills, the metrics and the phase gate — which all read the
            ticks — agree that the day is complete */
         if (st.sDone && d.blocks.length) st.sBlocks = d.blocks.map(function () { return true; });
-        if (st.wDone && !st.wBlocks.length) { var cb = cardioBlocks(d); if (cb.length) st.wBlocks = cb.map(function () { return true; }); }
+        if (st.wDone && !blocksAll(d, "w")) { var cb = cardioBlocks(d); if (cb.length) st.wBlocks = cb.map(function () { return true; }); }
       });
     }
     initDayDefaults();
@@ -4489,7 +4504,22 @@
         else delete store.calAssign[iso];
       }
     });
-    function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
+    function backupStoreRaw() {
+      try {
+        var curRaw = localStorage.getItem(LS_KEY);
+        if (curRaw) localStorage.setItem(LS_KEY + "-backup", curRaw);
+      } catch (e) {}
+    }
+    function save() {
+      if (reloading) return;
+      try { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+      catch (e) {
+        if (!saveWarned) {
+          saveWarned = true;
+          if (typeof showToast === "function") showToast("Could not save progress in this browser — export a backup from Metrics.");
+        }
+      }
+    }
     save();
 
     var audio = document.getElementById("audio");
@@ -4868,13 +4898,22 @@
          reset=week                           — clear the current 7-day window
          reset=all                            — clear ALL progress (ticks,
            phase progress, catch-up); settings (speed, coach) are kept. */
-    var pendingToast = null;
+    function stopAllSessions() {
+      for (var k in sessions) {
+        ["strength", "walk"].forEach(function (key) {
+          var s = sessions[k] && sessions[k][key];
+          if (s) { s.running = false; if (s.timer) { clearInterval(s.timer); s.timer = null; } }
+        });
+      }
+      sessions = {};
+    }
     function clearLessonTicks(day) { var st = store.days[day.id]; st.ep = 0; st.pos = 0; st.lDone = false; }
     function clearStrengthTicks(day) { var st = store.days[day.id]; st.sBlocks = []; st.sDone = false; }
     function clearCardioTicks(day) { var st = store.days[day.id]; st.wBlocks = []; st.wDone = false; }
     function fmtDateShort(D) { return MONTH_S[D.getMonth()] + " " + D.getDate(); }
     function applyReset(spec) {
       if (!spec) return "That reset option wasn't recognised — nothing was changed.";
+      backupStoreRaw();
       var msg;
       if (spec.kind === "all") {
         PLAN.forEach(function (d) { delete store.days[d.id]; });
@@ -4885,7 +4924,7 @@
         store.calAssign = {};
         store.fullRest = {};
         initDayDefaults();
-        sessions = {};
+        stopAllSessions();
         try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {}
         cur.dayId = null; cur.ep = -1;
         embedFailedKey = null; hideOpenFallback();
@@ -5018,7 +5057,7 @@
       /* a genuine export always carries the phase + assignment state
          alongside the day ticks — anything missing them is not a progress
          payload (a bare {"days":{}} must never wipe a copy's progress) */
-      if (typeof obj.phase !== "number") return null;
+      if (typeof obj.phase !== "number" || !isFinite(obj.phase) || Math.floor(obj.phase) !== obj.phase || obj.phase < 0 || obj.phase > 2) return null;
       if (!obj.calAssign || typeof obj.calAssign !== "object" || Array.isArray(obj.calAssign)) return null;
       return obj;
     }
@@ -5095,8 +5134,12 @@
         if (importArmed && stagedImport) {
           var payload = JSON.stringify(stagedImport);
           stagedImport = null; disarmImport();
+          backupStoreRaw();
+          stopAllSessions();
+          try { audio.pause(); } catch (e) {}
+          reloading = true;
           try { localStorage.setItem(LS_KEY, payload); }
-          catch (e) { ioMsg("This copy refused the imported progress — nothing changed.", false); return; }
+          catch (e) { reloading = false; ioMsg("This copy refused the imported progress — nothing changed.", false); return; }
           showToast("Progress imported — reloading with the imported ticks.");
           setTimeout(function () { window.location.reload(); }, 350);
           return;
@@ -5981,8 +6024,8 @@
 
     function loadEpisode(dayId, idx, autoplay) {
       var day = dayById(dayId), st = store.days[dayId];
-      if (!day.episodes.length) return;   // weeks 2–12: no queue yet — coach cues only
-      st.ep = idx; save();
+      if (!day || !day.episodes.length || idx < 0 || idx >= day.episodes.length) return;
+      if (idx > st.ep) { st.ep = idx; save(); }
       cur.dayId = dayId; cur.ep = idx;
       if (embedFailedKey !== epKey(dayId, idx)) hideOpenFallback();
       pendingSeek = st.pos || 0;
@@ -6007,20 +6050,26 @@
       markEmbedFailed();
     });
     function ensureQueue(dayId, autoplay) {
-      if (!dayById(dayId).episodes.length) return;   // no queue for this plan day yet
+      var day = dayById(dayId);
+      if (!day || !day.episodes.length) return;   // no queue for this plan day yet
       var st = store.days[dayId];
+      if (st.ep >= day.episodes.length) return;   // queue already complete — keep lesson done
       if (cur.dayId === dayId && audio.src) {
         if (autoplay && audio.paused) tryPlay();
         return;
       }
-      loadEpisode(dayId, Math.min(st.ep, dayById(dayId).episodes.length - 1), autoplay);
+      loadEpisode(dayId, Math.min(st.ep, day.episodes.length - 1), autoplay);
     }
     function advanceEpisode() {
       if (!cur.dayId) return;
       var day = dayById(cur.dayId), st = store.days[cur.dayId];
-      if (st.ep < day.episodes.length - 1) {
-        st.pos = 0; loadEpisode(cur.dayId, st.ep + 1, anySessionRunning() || !audio.paused);
-        speak("Next episode: " + day.episodes[st.ep].title + ".");
+      var nextIdx = cur.ep + 1;
+      if (nextIdx < day.episodes.length) {
+        st.pos = 0;
+        if (nextIdx > st.ep) st.ep = nextIdx;
+        save();
+        loadEpisode(cur.dayId, nextIdx, anySessionRunning() || !audio.paused);
+        speak("Next episode: " + day.episodes[nextIdx].title + ".");
       } else {
         st.pos = 0; st.ep = day.episodes.length; save();
         speak("That is the full queue for " + day.day + " — concept complete: " + day.concept + ".");
@@ -6074,8 +6123,8 @@
     $("pbPrev").addEventListener("click", function () {
       if (!cur.dayId) return;
       var st = store.days[cur.dayId];
-      if (audio.currentTime > 5 || st.ep === 0) { audio.currentTime = 0; st.pos = 0; save(); }
-      else { st.pos = 0; loadEpisode(cur.dayId, st.ep - 1, !audio.paused); }
+      if (audio.currentTime > 5 || cur.ep <= 0) { audio.currentTime = 0; st.pos = 0; save(); }
+      else { st.pos = 0; save(); loadEpisode(cur.dayId, cur.ep - 1, !audio.paused); }
     });
 
     /* =============== SEEKER ===============
@@ -6478,6 +6527,7 @@
       var maintBtn = e.target.closest("[data-maint]");
       if (maintBtn) {
         if (store.phase === 2 && canAdvance()) {
+          stopAllSessions();
           store.maintRounds++;
           for (var mi = 56; mi < 84; mi++) delete store.days[PLAN[mi].id];
           initDayDefaults();
@@ -6538,7 +6588,9 @@
       var modeBtn = e.target.closest("[data-mode]");
       if (modeBtn) {
         var md = modeBtn.getAttribute("data-day");
-        store.days[md].mode = modeBtn.getAttribute("data-mode");
+        var nextMode = modeBtn.getAttribute("data-mode");
+        if (store.days[md].mode === nextMode) return;
+        store.days[md].mode = nextMode;
         store.days[md].wBlocks = []; store.days[md].wDone = false; save();
         var wsess = sessions[md] && sessions[md].walk;
         if (wsess) wsess.phaseIdx = -1;
@@ -6741,7 +6793,7 @@
       // restore today's sessions' displays + preload today's lesson queue position (no autoplay)
       repaintAll();
       var tView = todayView(), tId = tView.lDay ? tView.lDay.id : null, tst = tId ? store.days[tId] : null;
-      if (tst && (tst.ep > 0 || tst.pos > 0) && dayById(tId).episodes.length) { cur.dayId = tId; loadEpisode(tId, tst.ep, false); }
+      if (tst && (tst.ep > 0 || tst.pos > 0) && dayById(tId).episodes.length && tst.ep < dayById(tId).episodes.length) { cur.dayId = tId; loadEpisode(tId, tst.ep, false); }
     })();
     </script>
     <script>
