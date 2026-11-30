@@ -283,12 +283,13 @@
         padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--space-4);
         transition: opacity .2s ease;
       }
+      .chunk.is-collapsed { gap: 0; }
       .chunk.rest { background: var(--panel-2); justify-content: center; }
       .chunk.fullrest { grid-column: auto; }
-      .chunk-top { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+      .chunk-top { display: flex; align-items: center; gap: var(--space-3); flex-wrap: nowrap; }
       .chunk-tag { font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 0; background: transparent; color: var(--muted); }
       .chunk-top h3 { margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--leading-tight); }
-      .chunk-top .mins { margin-left: auto; font-size: var(--text-sm); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .chunk-top .mins { margin-left: 0; font-size: var(--text-sm); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
       .chunk .note { font-size: var(--text-sm); color: var(--muted); margin: 0; line-height: var(--leading-base); }
       .chunk ul.blocks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
       .chunk ul.blocks li { font-size: var(--text-sm); padding-left: 0; border-left: none; }
@@ -345,9 +346,13 @@
 
       /* ---------- queue ---------- */
       .queue { margin-top: var(--space-4); background: var(--panel-2); border: none; border-radius: var(--radius-lg); overflow: hidden; padding: var(--card-pad); }
-      .queue-head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); }
+      .queue-head { padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); cursor: pointer; }
       .queue-head h3 { margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--leading-tight); }
-      .queue-head .qprog { margin-left: auto; font-size: var(--text-sm); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .queue-sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin-top: var(--space-1); }
+      .queue-head .qprog { margin: 0; font-size: var(--text-sm); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .queue.is-done .queue-head h3 { color: var(--muted); }
+      .queue.is-collapsed .queue-head { padding-bottom: 0; border-bottom: none; }
+      .queue.is-collapsed .queue-body { display: none; }
       .queue ol { margin: 0; padding: 0; list-style: none; counter-reset: ep; }
       .queue li { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); cursor: pointer; }
       .queue li:last-child { border-bottom: none; }
@@ -372,16 +377,12 @@
       a.pb-open { text-decoration: none; display: grid; place-content: center; width: auto; border-radius: var(--radius-pill); padding: 0 var(--space-3); font-size: var(--text-xs); font-weight: 700; }
 
       /* ---------- study links & recall ---------- */
-      .study-links { margin-top: var(--space-4); background: var(--panel-2); border: none; border-radius: var(--radius-lg); overflow: hidden; padding: 0 var(--card-pad); }
-      .study-links > summary {
-        cursor: pointer; list-style: none; padding: var(--space-4) 0;
-        font-size: var(--text-lg); font-weight: 700; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-      }
-      .study-links > summary::-webkit-details-marker { display: none; }
-      .study-links > summary::after { content: "+"; color: var(--ink); font-weight: 400; }
-      .study-links[open] > summary::after { content: "–"; }
-      .study-links[open] > summary { border-bottom: 1px solid var(--line); }
-      .sl-body { padding: var(--space-2) 0 var(--card-pad); }
+      .study-links { margin-top: var(--space-4); background: var(--panel-2); border: none; border-radius: var(--radius-lg); overflow: hidden; padding: var(--card-pad); }
+      .study-links .sec-head { padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+      .study-links h3 { margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--leading-tight); }
+      .study-links.is-collapsed .sec-head { padding-bottom: 0; border-bottom: none; }
+      .study-links.is-collapsed .sl-body { display: none; }
+      .sl-body { padding: var(--space-2) 0 0; }
       .sl-group h4 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
       .sl-group ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
       .sl-group li { font-size: var(--text-sm); line-height: var(--leading-base); padding: var(--space-1) 0; }
@@ -392,6 +393,9 @@
         margin-top: var(--space-4); border: none; background: var(--panel-2);
         border-radius: var(--radius-lg); padding: var(--card-pad); font-size: var(--text-md);
       }
+      .recall h3 { margin: 0; font-size: var(--text-lg); font-weight: 700; line-height: var(--leading-tight); }
+      .recall-body { padding-top: var(--space-3); }
+      .recall.is-collapsed .recall-body { display: none; }
       .recall .rk { font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: var(--space-1); }
       .recall p { margin: 0; font-weight: 400; line-height: var(--leading-base); }
 
@@ -575,14 +579,24 @@
       .ov-day .od-open { margin-left: auto; color: var(--muted); font-weight: 400; font-size: var(--text-xs); white-space: nowrap; }
       @media (max-width: 680px) { .ov-day { flex-wrap: wrap; } .ov-day .od-open { margin-left: var(--space-8); } }
 
-      /* ---------- collapsed chunks / queue summary / toast / resets ---------- */
+      /* ---------- collapsed sections / queue summary / toast / resets ---------- */
       .chunk-body { display: flex; flex-direction: column; gap: var(--space-4); flex: 1; }
       .chunk.is-collapsed .chunk-body { display: none; }
-      .chunk-expand {
-        font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; text-align: left;
-        background: var(--raised); color: var(--ink); border: none;
-        border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); min-height: 44px;
+      .sec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); cursor: pointer; min-height: 44px; user-select: none; }
+      .sec-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+      .sec-head-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+      .sec-head-right { flex: none; display: flex; align-items: center; gap: var(--space-2); }
+      .sec-head-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+      .sec-done { font-size: var(--text-xs); font-weight: 700; color: var(--muted); white-space: nowrap; }
+      .sec-meta { font-size: var(--text-sm); font-weight: 400; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .sec-chev {
+        flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+        margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) 0;
+        padding: 0; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--muted);
+        cursor: pointer; display: grid; place-items: center;
       }
+      .sec-chev-ic { display: block; transform: rotate(180deg); transition: transform .18s ease; }
+      .is-collapsed .sec-chev-ic { transform: rotate(0deg); }
       .q-strip { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: stretch; padding: var(--space-4) 0 0; }
       .q-next {
         flex: 1 1 240px; font: inherit; font-size: var(--text-sm); font-weight: 400; text-align: left; cursor: pointer;
@@ -4426,6 +4440,7 @@
        skips it) and no cardio at all; its lesson is unaffected. Stored
        in the same payload, so export/import carries the marks. */
     if (!store.fullRest || typeof store.fullRest !== "object" || Array.isArray(store.fullRest)) store.fullRest = {};
+    if (!store.collapsed || typeof store.collapsed !== "object" || Array.isArray(store.collapsed)) store.collapsed = {};
     if (!store.phaseStarts || typeof store.phaseStarts !== "object" || Array.isArray(store.phaseStarts)) store.phaseStarts = {};
     if (store.phase === 0) store.phaseStart = START_ISO;   // phase 0 begins on the tracker start date
     store.phaseStarts[0] = START_ISO;
@@ -4894,13 +4909,14 @@
         store.maintRounds = 0;
         store.calAssign = {};
         store.fullRest = {};
+        store.collapsed = {};
         initDayDefaults();
         stopAllSessions();
         try { audio.pause(); audio.removeAttribute("src"); audio.load(); } catch (e) {}
         cur.dayId = null; cur.ep = -1;
         embedFailedKey = null; hideOpenFallback();
         previewSel = null; focusIdx = todayWinIdx(); ovSig = null;
-        expandedChunks = {}; expandedQueues = {}; expandedEx = {};
+        expandedQueues = {}; expandedEx = {};
         msg = "All progress reset — every tick, phase progress and catch-up state cleared. Playback speed and coach setting kept.";
       } else if (spec.kind === "week") {
         var sSet = {}, cSet = {}, lSet = {};
@@ -5267,22 +5283,50 @@
       else if (t.parentNode) t.parentNode.removeChild(t);
     }, true);
 
+    /* =============== COLLAPSIBLE SECTIONS =============== */
+    function isSectionCollapsed(key, defaultCollapsed) {
+      if (store.collapsed && typeof store.collapsed[key] === "boolean") return store.collapsed[key];
+      return !!defaultCollapsed;
+    }
+    function setSectionCollapsed(key, collapsed, defaultCollapsed) {
+      if (!store.collapsed || typeof store.collapsed !== "object" || Array.isArray(store.collapsed)) store.collapsed = {};
+      if (!!collapsed === !!defaultCollapsed) delete store.collapsed[key];
+      else store.collapsed[key] = !!collapsed;
+      save();
+    }
+    function chevBtnHTML(key, bodyId, label, collapsed) {
+      var safeLabel = escHTML(label);
+      return '<button type="button" class="sec-chev" data-sec-btn="' + key + '" data-sec-label="' + safeLabel + '" aria-expanded="' + (!collapsed) + '" aria-controls="' + bodyId + '" aria-label="' + (collapsed ? 'Expand ' : 'Collapse ') + safeLabel + '">' +
+        '<svg class="sec-chev-ic" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.75L9 11.25L13.5 6.75"/></svg>' +
+        '</button>';
+    }
+
     /* =============== RENDER =============== */
-    function restChunkHTML() {
-      return '<div class="chunk rest">' +
-        '<div class="chunk-top"><span class="chunk-tag tag-s">Strength</span><h3>Rest day</h3></div>' +
-        '<p class="note">No strength today — recovery is part of the plan. The cardio stretches to a full 60 minutes, and the podcast queue still runs: one concept, gone deep, at an easy pace.</p>' +
+    function restChunkHTML(day) {
+      var key = "rest:" + day.id, bodyId = "body-rest-" + day.id;
+      var collapsed = isSectionCollapsed(key, false);
+      return '<div class="chunk rest' + (collapsed ? ' is-collapsed' : '') + '" id="chunk-rest-' + day.id + '">' +
+        '<div class="chunk-top sec-head" data-sec-toggle="' + key + '" data-sec-default="0">' +
+          '<div class="sec-head-main"><span class="chunk-tag tag-s">Strength</span><div class="sec-head-title"><h3>Rest day</h3></div></div>' +
+          '<div class="sec-head-right">' + chevBtnHTML(key, bodyId, "Rest day", collapsed) + '</div>' +
+        '</div>' +
+        '<div class="chunk-body" id="' + bodyId + '"><p class="note">No strength today — recovery is part of the plan. The cardio stretches to a full 60 minutes, and the podcast queue still runs: one concept, gone deep, at an easy pace.</p></div>' +
         '</div>';
     }
-    function fullRestChunkHTML() {
-      return '<div class="chunk rest fullrest">' +
-        '<div class="chunk-top"><h3>Full rest day</h3></div>' +
-        '<p class="note">No strength and no cardio today — complete recovery, and nothing is owed for it: today\'s cardio is not missed, it is simply off. The strength session that would have run today moves to the next day. The podcast lesson below still runs as usual — listening is not training.</p>' +
+    function fullRestChunkHTML(secId) {
+      var key = "fullrest:" + secId, bodyId = "body-fullrest-" + secId;
+      var collapsed = isSectionCollapsed(key, false);
+      return '<div class="chunk rest fullrest' + (collapsed ? ' is-collapsed' : '') + '" id="chunk-fullrest-' + secId + '">' +
+        '<div class="chunk-top sec-head" data-sec-toggle="' + key + '" data-sec-default="0">' +
+          '<div class="sec-head-main"><div class="sec-head-title"><h3>Full rest day</h3></div></div>' +
+          '<div class="sec-head-right">' + chevBtnHTML(key, bodyId, "Full rest day", collapsed) + '</div>' +
+        '</div>' +
+        '<div class="chunk-body" id="' + bodyId + '"><p class="note">No strength and no cardio today — complete recovery, and nothing is owed for it: today\'s cardio is not missed, it is simply off. The strength session that would have run today moves to the next day. The podcast lesson below still runs as usual — listening is not training.</p></div>' +
         '</div>';
     }
     function strengthChunkHTML(day, catchText, isNext) {
       var st = store.days[day.id];
-      if (day.rest) return restChunkHTML();
+      if (day.rest) return restChunkHTML(day);
       var blocks = day.blocks.map(function (b, bi) {
         return '<li><label class="blk-tick"><input type="checkbox" data-block="s" data-day="' + day.id + '" data-idx="' + bi + '"' + (st.sBlocks[bi] ? ' checked' : '') + ' /><span><b>' + b.b + '</b></span></label>' + exerciseRowsHTML(day, b, bi) + '</li>';
       }).join("");
@@ -5292,8 +5336,8 @@
         '<button class="mode-btn" data-bb="1" data-day="' + day.id + '" aria-pressed="' + (!!st.bb) + '">Barbell today</button></div>' +
         (st.bb ? '<p class="swap-line"><strong>With the barbell today:</strong> ' + day.bbSwap + '</p>' : '') : '';
       var completeS = strengthDone(day);
-      var sessS = sessions[day.id] && sessions[day.id].strength;
-      var collapsedS = completeS && !(sessS && sessS.running) && !expandedChunks["s:" + day.id];
+      var key = "s:" + day.id, bodyId = "body-s-" + day.id;
+      var collapsedS = isSectionCollapsed(key, completeS);
       /* a catch-up card says WHY this earlier session is fronting the queue
          (how many of its blocks are ticked) and offers a one-tap clear for
          a session that was done but never fully ticked off */
@@ -5303,10 +5347,12 @@
           '<button class="btn catch-done-btn" data-catchdone="' + day.id + '">I already did this — mark session complete</button></div>'
         : '';
       return '<div class="chunk' + (completeS ? ' is-done' : '') + (collapsedS ? ' is-collapsed' : '') + (isNext && !completeS ? ' is-next' : '') + '" id="chunk-s-' + day.id + '">' +
-        '<div class="chunk-top"><span class="chunk-tag tag-s">Strength</span><h3>' + day.strengthName + '</h3>' + (catchText ? '<span class="catch-chip">' + catchText + '</span>' : '') + '<span class="mins">20 min</span></div>' +
+        '<div class="chunk-top sec-head" data-sec-toggle="' + key + '" data-sec-default="' + (completeS ? '1' : '0') + '">' +
+          '<div class="sec-head-main"><span class="chunk-tag tag-s">Strength</span><div class="sec-head-title"><h3>' + day.strengthName + '</h3>' + (catchText ? '<span class="catch-chip">' + catchText + '</span>' : '') + '</div></div>' +
+          '<div class="sec-head-right"><div class="sec-head-meta">' + (completeS ? '<span class="sec-done">✓ Done</span>' : '') + '<span class="mins">20 min</span></div>' + chevBtnHTML(key, bodyId, "Strength — " + day.strengthName, collapsedS) + '</div>' +
+        '</div>' +
+        '<div class="chunk-body" id="' + bodyId + '">' +
         catchNote +
-        (collapsedS ? '<button class="chunk-expand" data-expandchunk="s" data-day="' + day.id + '">✓ Done — all ' + day.blocks.length + ' blocks ticked · tap to show the full session</button>' : '') +
-        '<div class="chunk-body">' +
         bbRow +
         '<ul class="blocks">' + blocks + '</ul>' +
         '<div class="player"><div class="stopwatch">' +
@@ -5336,12 +5382,15 @@
         '<p class="suggest">Suggested today: <strong>' + CARDIO_SUGGEST[day.base] + '</strong> — a suggestion only; walk is always fine. Same ' + day.walkMin + ' minutes, same podcast queue, same progress in every mode.</p>' +
         (mode === "row" ? '<div class="mode-row"><span class="mr-k">Row intervals</span><button class="mode-btn" data-rowint="1" data-day="' + day.id + '" aria-pressed="' + (!!st.rowInt) + '">' + (st.rowInt ? "On" : "Off") + '</button><span class="suggest">Optional intervals in the middle block.</span></div>' : '');
       var completeW = cardioDone(day);
-      var sessW = sessions[day.id] && sessions[day.id].walk;
-      var collapsedW = completeW && !(sessW && sessW.running) && !expandedChunks["w:" + day.id];
+      var key = "w:" + day.id, bodyId = "body-w-" + day.id;
+      var collapsedW = isSectionCollapsed(key, completeW);
+      var titleW = cardioTitle(day);
       return '<div class="chunk walk' + (completeW ? ' is-done' : '') + (collapsedW ? ' is-collapsed' : '') + (isNext && !completeW ? ' is-next' : '') + '" id="chunk-w-' + day.id + '">' +
-        '<div class="chunk-top"><span class="chunk-tag tag-w">Cardio</span><h3>' + cardioTitle(day) + '</h3><span class="mins">' + day.walkMin + ' min</span></div>' +
-        (collapsedW ? '<button class="chunk-expand" data-expandchunk="w" data-day="' + day.id + '">✓ Done — all ' + cardioBlocks(day).length + ' phases ticked · tap to show the full session</button>' : '') +
-        '<div class="chunk-body">' +
+        '<div class="chunk-top sec-head" data-sec-toggle="' + key + '" data-sec-default="' + (completeW ? '1' : '0') + '">' +
+          '<div class="sec-head-main"><span class="chunk-tag tag-w">Cardio</span><div class="sec-head-title"><h3>' + titleW + '</h3></div></div>' +
+          '<div class="sec-head-right"><div class="sec-head-meta">' + (completeW ? '<span class="sec-done">✓ Done</span>' : '') + '<span class="mins">' + day.walkMin + ' min</span></div>' + chevBtnHTML(key, bodyId, "Cardio — " + titleW, collapsedW) + '</div>' +
+        '</div>' +
+        '<div class="chunk-body" id="' + bodyId + '">' +
         modeRow +
         '<ul class="blocks">' + blocks + '</ul>' +
         '<div class="player"><div class="stopwatch">' +
@@ -5369,7 +5418,13 @@
       if (yt.length) counts.push(yt.length + (yt.length === 1 ? " video" : " videos"));
       if (ed.length) counts.push(ed.length + (ed.length === 1 ? " course" : " courses"));
       if (rs.length) counts.push(rs.length + (rs.length === 1 ? " resource" : " resources"));
-      var h = '<details class="study-links"><summary>Study links' + (counts.length ? " · " + counts.join(" · ") : "") + '</summary><div class="sl-body">';
+      var key = "links:" + day.id, bodyId = "body-links-" + day.id;
+      var collapsedLinks = isSectionCollapsed(key, false);
+      var h = '<div class="study-links' + (collapsedLinks ? ' is-collapsed' : '') + '" id="links-' + day.id + '">' +
+        '<div class="sec-head" data-sec-toggle="' + key + '" data-sec-default="0">' +
+          '<div class="sec-head-main"><div class="sec-head-title"><h3>Study links</h3></div></div>' +
+          '<div class="sec-head-right">' + (counts.length ? '<span class="sec-meta">' + counts.join(" · ") + '</span>' : '') + chevBtnHTML(key, bodyId, "Study links", collapsedLinks) + '</div>' +
+        '</div><div class="sl-body" id="' + bodyId + '">';
       if (yt.length) {
         h += '<div class="sl-group"><h4>Watch</h4><ul>' + yt.map(function (v) {
           return '<li><a href="' + escHTML(v.url) + '" target="_blank" rel="noopener">' + escHTML(v.title) + '</a>' + (v.channel && v.channel !== "—" ? ' <span class="sl-chan">· ' + escHTML(v.channel) + '</span>' : '') + '</li>';
@@ -5385,7 +5440,7 @@
           return '<li><a href="' + escHTML(r.url) + '" target="_blank" rel="noopener">' + escHTML(r.title) + '</a></li>';
         }).join("") + '</ul></div>';
       }
-      return h + '</div></details>';
+      return h + '</div></div>';
     }
     function queueProgText(day) {
       var st = store.days[day.id];
@@ -5397,11 +5452,22 @@
     function queueHTML(day, catchText, isNext) {
       var st = store.days[day.id];
       var chip = catchText ? '<span class="catch-chip">' + catchText + '</span>' : '';
-      var nextCls = isNext && !lessonDone(day) ? ' is-next' : '';
+      var completeL = lessonDone(day);
+      var key = "l:" + day.id, bodyId = "body-l-" + day.id;
+      var collapsedL = isSectionCollapsed(key, completeL);
+      var nextCls = isNext && !completeL ? ' is-next' : '';
+      var headHTML = '<div class="queue-head" data-sec-toggle="' + key + '" data-sec-default="' + (completeL ? '1' : '0') + '">' +
+        '<div class="sec-head">' +
+          '<div class="sec-head-main"><div class="sec-head-title"><h3>Podcast queue — ' + (day.episodes.length ? day.episodes.length + ' episodes' : day.concept) + '</h3>' + chip + '</div></div>' +
+          '<div class="sec-head-right">' + (completeL ? '<span class="sec-done">✓ Done</span>' : '') + chevBtnHTML(key, bodyId, "Podcast queue", collapsedL) + '</div>' +
+        '</div>' +
+        '<div class="queue-sub">' +
+          '<span class="qprog" id="qprog-' + day.id + '">' + (day.episodes.length ? queueProgText(day) : 'No episodes yet') + '</span>' +
+          '<label class="done-wrap"><input type="checkbox" data-lesson="' + day.id + '"' + (completeL ? ' checked' : '') + ' /> Lesson done</label>' +
+        '</div></div>';
       if (!day.episodes.length) {
-        return '<div class="queue' + nextCls + '"><div class="queue-head"><h3>Podcast queue — ' + day.concept + '</h3>' + chip +
-          '<label class="done-wrap"><input type="checkbox" data-lesson="' + day.id + '"' + (lessonDone(day) ? ' checked' : '') + ' /> Lesson done</label></div>' +
-          '<ol><li class="queue-empty"><span class="t">The episode queue for this concept arrives with the next episode drop. Until then, cover the concept your way — a course, a chapter, your notes — and tick <strong>Lesson done</strong> when it is properly in. Timers and the coach still run; there is just no queue to play yet.</span></li></ol></div>';
+        return '<div class="queue' + (completeL ? ' is-done' : '') + (collapsedL ? ' is-collapsed' : '') + nextCls + '" id="queue-' + day.id + '">' + headHTML +
+          '<div class="queue-body" id="' + bodyId + '"><ol><li class="queue-empty"><span class="t">The episode queue for this concept arrives with the next episode drop. Until then, cover the concept your way — a course, a chapter, your notes — and tick <strong>Lesson done</strong> when it is properly in. Timers and the coach still run; there is just no queue to play yet.</span></li></ol></div></div>';
       }
       var lis = day.episodes.map(function (e, i) {
         var cls = i < st.ep ? "finished" : (cur.dayId === day.id && cur.ep === i ? "playing" : "");
@@ -5427,15 +5493,22 @@
             : '<span class="q-next"><span class="qn-body"><span class="qn-k">Queue complete</span>All ' + day.episodes.length + ' episodes heard ✓</span></span>') +
           '<button class="q-show" data-showq="' + day.id + '">All ' + day.episodes.length + ' episodes</button></div>';
       }
-      return '<div class="queue' + nextCls + '"><div class="queue-head"><h3>Podcast queue — ' + day.episodes.length + ' episodes</h3>' + chip +
-        '<span class="qprog" id="qprog-' + day.id + '">' + queueProgText(day) + '</span>' +
-        '<label class="done-wrap"><input type="checkbox" data-lesson="' + day.id + '"' + (lessonDone(day) ? ' checked' : '') + ' /> Lesson done</label></div>' +
-        body + '</div>';
+      return '<div class="queue' + (completeL ? ' is-done' : '') + (collapsedL ? ' is-collapsed' : '') + nextCls + '" id="queue-' + day.id + '">' + headHTML +
+        '<div class="queue-body" id="' + bodyId + '">' + body + '</div></div>';
+    }
+    function recallHTML(day) {
+      var key = "recall:" + day.id, bodyId = "body-recall-" + day.id;
+      var collapsedR = isSectionCollapsed(key, false);
+      return '<div class="recall' + (collapsedR ? ' is-collapsed' : '') + '" id="recall-' + day.id + '">' +
+        '<div class="sec-head" data-sec-toggle="' + key + '" data-sec-default="0">' +
+          '<div class="sec-head-main"><div class="sec-head-title"><h3>End-of-day recall</h3></div></div>' +
+          '<div class="sec-head-right">' + chevBtnHTML(key, bodyId, "End-of-day recall", collapsedR) + '</div>' +
+        '</div>' +
+        '<div class="recall-body" id="' + bodyId + '"><span class="rk">Spoken when your last chunk finishes</span><p>' + day.recall + '</p></div></div>';
     }
     /* =============== CALENDAR =============== */
     var focusIdx = 0;            // index into the rolling 7-day window; INIT points it at today
     var curView = null;          // the composite view currently rendered in #days (per-track plan days)
-    var expandedChunks = {};     // "s:<dayId>" / "w:<dayId>" expanded after completion
     var expandedQueues = {};     // dayId -> true while the full episode list is shown
     var previewSel = null;       // {p, w, d} while previewing a plan day read-only from the overview
     var ovOpen = {};             // overview phase cards the user has expanded (phase idx -> bool)
@@ -5615,10 +5688,10 @@
         '<p class="week-mod"><strong>' + PHASE_NAMES[ctx.phase] + ' · Week ' + (ctx.week + 1) + ' — ' + mod.label + '.</strong> ' + mod.focus + '</p>' +
         (view.fullRest ? '' : '<p class="wgt-tag"><strong>Wrist / ankle weights:</strong> ' + WEIGHT_TAG[(view.sDay || ctx).base] + '</p>') +
         dayStatusHTML(view) +
-        '<div class="chunks">' + (view.fullRest ? fullRestChunkHTML() : (view.sDay ? strengthChunkHTML(view.sDay, sChip, nextTrack === "s") : restChunkHTML()) + walkChunkHTML(view.cDay, nextTrack === "w")) + '</div>' +
+        '<div class="chunks">' + (view.fullRest ? fullRestChunkHTML(view.secId) : (view.sDay ? strengthChunkHTML(view.sDay, sChip, nextTrack === "s") : restChunkHTML(view.cDay)) + walkChunkHTML(view.cDay, nextTrack === "w")) + '</div>' +
         queueHTML(lDay, lChip, nextTrack === "l") +
         studyLinksHTML(lDay) +
-        '<div class="recall"><span class="rk">End-of-day recall — spoken when your last chunk finishes</span><p>' + lDay.recall + '</p></div>' +
+        recallHTML(lDay) +
         '</section>';
     }
 
@@ -5726,9 +5799,10 @@
     function refreshDayBits(day) {
       // done styling + queue highlights after state changes
       var st = store.days[day.id];
-      var cs = $("chunk-s-" + day.id), cw = $("chunk-w-" + day.id);
+      var cs = $("chunk-s-" + day.id), cw = $("chunk-w-" + day.id), cq = $("queue-" + day.id);
       if (cs) cs.classList.toggle("is-done", strengthDone(day));
       if (cw) cw.classList.toggle("is-done", cardioDone(day));
+      if (cq) cq.classList.toggle("is-done", lessonDone(day));
       var q = document.querySelectorAll('.queue li[data-day="' + day.id + '"]');
       q.forEach(function (li, i) {
         li.classList.toggle("finished", i < st.ep);
@@ -6463,6 +6537,23 @@
         return;
       }
       if (previewSel && e.target.closest("#days")) return;   // preview is read-only
+      var secToggle = e.target.closest("[data-sec-toggle]");
+      if (secToggle) {
+        if (!e.target.closest("[data-sec-btn]") && e.target.closest("input, label, a, button")) return;
+        var card = secToggle.closest(".chunk, .queue, .study-links, .recall");
+        if (card) {
+          var nextCol = !card.classList.contains("is-collapsed");
+          card.classList.toggle("is-collapsed", nextCol);
+          var btn = secToggle.querySelector("[data-sec-btn]");
+          if (btn) {
+            btn.setAttribute("aria-expanded", nextCol ? "false" : "true");
+            var lbl = btn.getAttribute("data-sec-label") || "section";
+            btn.setAttribute("aria-label", (nextCol ? "Expand " : "Collapse ") + lbl);
+          }
+          setSectionCollapsed(secToggle.getAttribute("data-sec-toggle"), nextCol, secToggle.getAttribute("data-sec-default") === "1");
+        }
+        return;
+      }
       var advBtn = e.target.closest("[data-advance]");
       if (advBtn) {
         if (canAdvance() && store.phase < 2) {
@@ -6633,12 +6724,6 @@
         var xcaret = exRowBtn.querySelector(".ex-caret");
         if (xcaret) xcaret.textContent = xopen ? "–" : "+";
         if (xopen) expandedEx[xkey] = true; else delete expandedEx[xkey];
-        return;
-      }
-      var exBtn = e.target.closest("[data-expandchunk]");
-      if (exBtn) {
-        expandedChunks[exBtn.getAttribute("data-expandchunk") + ":" + exBtn.getAttribute("data-day")] = true;
-        renderDays(); repaintAll();
         return;
       }
       var showBtn = e.target.closest("[data-showq]");
