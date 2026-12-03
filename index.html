@@ -781,15 +781,15 @@
           <div class="goals">
             <h2>The weekly split</h2>
             <ol>
-              <li><strong>Monday</strong> — Shoulders + triceps</li>
-              <li><strong>Tuesday</strong> — Legs + chest</li>
+              <li><strong>Monday</strong> — Shoulders + back</li>
+              <li><strong>Tuesday</strong> — Legs — quads + glutes</li>
               <li><strong>Wednesday</strong> — Rest day · 60-minute walk</li>
-              <li><strong>Thursday</strong> — Shoulders + arms</li>
-              <li><strong>Friday</strong> — Legs + core</li>
-              <li><strong>Saturday</strong> — Arms + shoulders + chest</li>
+              <li><strong>Thursday</strong> — Back + shoulders</li>
+              <li><strong>Friday</strong> — Glutes + hamstrings</li>
+              <li><strong>Saturday</strong> — Shoulders + arms/chest pump</li>
               <li><strong>Sunday</strong> — Rest day · 60-minute walk</li>
             </ol>
-            <p class="freq">Weekly muscle-group frequency — Shoulders 3× · Arms 3× · Legs 2× · Chest 2× · Core/obliques 2× · Back 2×</p>
+            <p class="freq">Weekly totals — Strength 150 min (5 × 30 min) · Cardio 320 min · Total 470 min. Priority: Shoulders 3× · Back 2× · Legs / glutes / hamstrings 2× · Arms, chest and core as supporting work.</p>
           </div>
           <p class="assump"><strong>Equipment:</strong> every workout in this plan is completable with dumbbells only — plus a resistance band, a chair or step, and a mat, with bodyweight substitutes listed for every exercise. Nothing in the base plan requires anything else. <strong>Optional extras:</strong> a barbell unlocks the heavier swaps listed on each strength session, and a rowing machine or boxing machine can replace the walk at the same duration — pick them on the day's cards; the coach cues whichever version is selected. Optional wrist and ankle weights have their own guidance — see the panel below. Effort is by feel — RPE / reps in reserve, no prescribed weights. <span class="safety">Stop and ease off for sharp pain, dizziness, or chest pain.</span></p>
         </div>
@@ -808,7 +808,7 @@
         <p><strong>Progression &amp; safety:</strong> start with the light pair everywhere for the first week, even if a heavier set is available. Progress duration first, then weight — one change at a time. One load source at a time: count the weights as part of the load. Take them off for joint pain (wrist, elbow, shoulder, knee, ankle), tingling or numbness. Fit: sit the weight just above the wrist or ankle bone — snug enough not to slide, loose enough that circulation is never restricted.</p>
       </section></details>
 
-      <h2 class="sec-title">The program <span>Beginner · Intermediate · Advanced</span></h2>
+      <h2 class="sec-title">The program <span>Intense Muscle-Building Program · 30-min strength</span></h2>
       <div id="overview"></div>
 
       <footer class="app-footer">
@@ -1255,7 +1255,7 @@
       return day.walkKind === "easy60" ? "Halfway through the hour. Easy pace, shoulders down. How is the story from today's episodes shaping up?" : "Halfway. Quick check: posture tall, shoulders down, pace still brisk — full phrases, slightly breathless.";
     }
 
-    /* =============== PHASES: Beginner · Intermediate · Advanced ===============
+    /* =============== SINGLE PROGRAM (legacy phase data retained for episode queues) ===============
        Each phase holds 4 week-templates. Beginner Week 1 is the original DAYS
        data above, untouched (episodes included). Beginner Weeks 2–4 reuse the
        same sessions, progressed by the week modifier. Intermediate and
@@ -1287,6 +1287,77 @@
         segments: segs, bbSwap: o.bbSwap || null, bbSeg: bb
       };
     }
+
+    /* =============== NEW 30-MIN INTENSE PROGRAM (Dec 2, 2026) ===============
+       Single unified program. Strength = 1800s: warm 120 + S1 4x160 + S2 4x160 + finisher 300 + cool 100. */
+    function buildSess30(o) {
+      var segs = [seg(120, "Warm-up", o.warm.sd, o.warm.cue)];
+      ["s1", "s2"].forEach(function (key, si) {
+        var s = o[key], label = "Superset " + (si + 1);
+        for (var r = 0; r < 4; r++) segs.push(seg(160, label + " \u00b7 Round " + (r + 1) + " of 4", s.segD, s.cues[r]));
+      });
+      o.fin.segs.forEach(function (f) { segs.push(f); });
+      segs.push(seg(100, "Cool-down \u00b7 " + o.cool.t, o.cool.d, o.cool.cue));
+      var bb = null;
+      if (o.s1.bbD) { bb = {}; for (var r2 = 0; r2 < 4; r2++) bb[r2 + 1] = { name: "Superset 1 \u00b7 Round " + (r2 + 1) + " of 4", detail: o.s1.bbD, cue: o.s1.bbCues[r2] }; }
+      return { strengthName: o.name, blocks: [
+        { b: "Warm-up \u00b7 2 min", d: o.warm.d },
+        { b: "Superset 1 \u00b7 ~11 min \u00b7 4 rounds", d: o.s1.d, s: o.s1.s },
+        { b: "Superset 2 \u00b7 ~11 min \u00b7 4 rounds", d: o.s2.d, s: o.s2.s },
+        { b: "Finisher \u00b7 5 min", d: o.fin.d, s: o.fin.s }
+      ], segments: segs, bbSwap: o.bbSwap || null, bbSeg: bb };
+    }
+    var NEW_MON = buildSess30({
+      name: "A \u00b7 Shoulders + Back",
+      warm: { d: "Arm circles, band pull-apart \u00d710, wall push-up \u00d78, light Arnold press \u00d78", sd: "Arm circles \u00b7 band pull-apart \u00d710 \u00b7 wall push-up \u00d78 \u00b7 light Arnold press \u00d78", cue: "Warm-up, two minutes. Arm circles, band pull-aparts, wall push-ups, then eight light Arnold presses. Thirty-minute intense session today \u2014 shoulders and back lead." },
+      s1: { d: "Arnold Press 6\u20138 (tempo 3-1-1, RIR 1\u20132) + Lateral Raise 12\u201315, rest 30\u201345s after each pair \u2014 final round drop set on raises", s: "Subs: overhead press \u00b7 band lateral raise. Tempo 3-1-1 on the press.", segD: "Arnold Press 6\u20138 at 3-1-1 tempo, RIR 1\u20132, then Lateral Raise 12\u201315. Rest 30\u201345s after the pair.", cues: ["Superset one, round one of four. Arnold press, six to eight, three seconds down, pause, drive up \u2014 one to two reps in reserve. Then lateral raises, twelve to fifteen. Rest thirty to forty-five seconds after the pair.", "Round two. Arnold press at tempo, then raises. Strict to shoulder height, no swinging.", "Round three. Press, then raises. Keep the tempo honest.", "Round four, last one. Press, then the raises get a drop set: to form failure, drop lighter, keep going to near-failure."],
+        bbD: "Barbell Overhead Press 5\u20136 at 3-1-1 tempo, then Lateral Raise 12\u201315 (dumbbell). Rest 30\u201345s after the pair.", bbCues: ["Superset one, round one \u2014 barbell version. Barbell overhead press, five to six, three-one-one tempo. Then dumbbell lateral raises. Rest thirty to forty-five after the pair.", "Round two. Barbell press at tempo, then raises. Ribs down, glutes tight.", "Round three. Press, then raises.", "Round four. Press, then drop set on the raises to near-failure."] },
+      bbSwap: "Barbell Overhead Press 5\u20136 (3-1-1) instead of the Arnold press. Lateral raises stay dumbbell \u2014 drop set included.",
+      s2: { d: "One-Arm Row 8\u201310/side (heavy, RIR 1\u20132) + Rear-Delt Fly 12\u201315", s: "Sub: band row \u00b7 band reverse fly. Flat back, row to the hip.", segD: "One-Arm Row 8\u201310 per side, heavy, then Rear-Delt Fly 12\u201315.", cues: ["Superset two, round one. One-arm row, eight to ten per side, heavy \u2014 this is a main back lift now. Then rear-delt fly, twelve to fifteen.", "Round two. Row, then fly. Squeeze the back at the top of every row.", "Round three. Row, then fly.", "Round four. Row, then fly. Back and rear delts finish the pair strong."] },
+      fin: { d: "Lateral-raise drop set + Farmer Carry \u2014 grip, traps and shoulder endurance", s: "Heaviest dumbbells you can hold with tall posture for the carry", segs: [seg(80, "Finisher \u00b7 Drop-Set Raises", "Lateral raise drop set: working weight to form failure, drop lighter, again.", "Finisher. Lateral raise drop set \u2014 to form failure, drop the weight, go again."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(80, "Finisher \u00b7 Farmer Carry 1", "Farmer carry \u2014 80s.", "Farmer carry, eighty seconds. Tall posture, grip hard."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(100, "Finisher \u00b7 Farmer Carry 2", "Farmer carry \u2014 final 100s.", "Last carry, one hundred seconds. Shoulders down, walk tall.")] },
+      cool: { t: "Shoulder Stretch", d: "Cross-body shoulder stretch, each side.", cue: "Done. Cross-body shoulder stretch, each side. Breathe easy." }
+    });
+    var NEW_TUE = buildSess30({
+      name: "B \u00b7 Legs \u2014 Quads + Glutes",
+      warm: { d: "Bodyweight squat \u00d78, glute bridge \u00d710, split-squat hold 20s/side", sd: "Bodyweight squat \u00d78 \u00b7 glute bridge \u00d710 \u00b7 split-squat hold 20s per side", cue: "Warm-up, two minutes. Bodyweight squats, glute bridges, split-squat holds. Legs lead today \u2014 quads and glutes." },
+      s1: { d: "Pause Goblet Squat 6\u20138 (3s pause, tempo 3-1-1, RIR 1\u20132) + Bulgarian Split Squat 8/leg", s: "Subs: pause squat to a chair \u00b7 split squat holding a chair. Front knee tracks over toes.", segD: "Pause Goblet Squat 6\u20138 with a 3-second pause, then Bulgarian Split Squat 8 per leg. Rest 30\u201345s after the pair.", cues: ["Superset one, round one of four. Pause goblet squat, six to eight, three full seconds in the hole. Then Bulgarian split squats, eight per leg. Rest thirty to forty-five after the pair.", "Round two. Pause squat \u2014 own the bottom. Then split squats, torso tall.", "Round three. Squat, then split squats.", "Round four, last one. Squat, then split squats. One to two reps in reserve."],
+        bbD: "Barbell Pause Squat 5\u20136 (3s pause), then Bulgarian Split Squat 8 per leg. Rest 30\u201345s after the pair.", bbCues: ["Superset one, round one \u2014 barbell version. Barbell pause squat, five to six, three seconds in the hole. Then Bulgarian split squats. Rest thirty to forty-five.", "Round two. Pause squat, then split squats. Brace hard.", "Round three. Squat, then split squats.", "Round four. Squat, then split squats."] },
+      bbSwap: "Barbell Pause Squat 5\u20136 instead of the goblet squat. Bulgarian split squats stay dumbbell.",
+      s2: { d: "Step-Up 8/leg (knee-height) + Hip Thrust / Glute Bridge 12\u201315 (hard squeeze)", s: "Full foot on the step, drive through the heel. Heavier ankle weights on floor work only.", segD: "Step-Up 8 per leg, then Hip Thrust / Glute Bridge 12\u201315.", cues: ["Superset two, round one. Step-ups, eight per leg, full foot, drive through the heel. Then hip thrusts, twelve to fifteen, hard squeeze at the top.", "Round two. Step-ups, then thrusts.", "Round three. Step-ups, then thrusts. Glutes do the work.", "Round four. Step-ups, then thrusts. Finish the glutes."] },
+      fin: { d: "Wall Sit + Single-Leg Calf Raise finisher", s: "Hold a chair for balance on calf raises", segs: [seg(60, "Finisher \u00b7 Wall Sit", "Wall sit 60s \u2014 thighs parallel.", "Finisher. Wall sit, sixty seconds, thighs parallel."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(80, "Finisher \u00b7 Calf Raises", "Single-leg calf raise \u2014 12 left, 12 right, then repeat.", "Single-leg calf raises, twelve per leg, full stretch, pause at the top."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(120, "Finisher \u00b7 Wall Sit + Calf", "Wall sit, then calf raises to the end of the block.", "Wall sit again, then calf raises to finish the block.")] },
+      cool: { t: "Hip-Flexor Stretch", d: "Hip-flexor stretch, each side.", cue: "Done. Hip-flexor stretch, each side. Breathe easy." }
+    });
+    var NEW_THU = buildSess30({
+      name: "C \u00b7 Back + Shoulders",
+      warm: { d: "Band pull-apart, arm circles, light press \u00d710, light row \u00d78/side", sd: "Band pull-aparts \u00b7 arm circles \u00b7 light press \u00d710 \u00b7 light row \u00d78 per side", cue: "Warm-up, two minutes. Band pull-aparts, arm circles, light presses and light rows. Back and shoulders lead today." },
+      s1: { d: "One-Arm Row 8/side (heavy, RIR 1\u20132) + Band Pull-Apart 15 / Rear-Delt Fly 12\u201315", s: "Sub: band row. Flat back, row to the hip, squeeze at the top.", segD: "One-Arm Row 8 per side, heavy, then Band Pull-Apart 15 or Rear-Delt Fly 12\u201315. Rest 30\u201345s after the pair.", cues: ["Superset one, round one of four. One-arm row, eight per side, heavy \u2014 one to two reps in reserve. Then band pull-aparts, fifteen, or rear-delt fly. Rest thirty to forty-five after the pair.", "Round two. Row, then pull-aparts. Squeeze the shoulder blades together.", "Round three. Row, then pull-aparts.", "Round four. Row, then pull-aparts. Back is the lead today."],
+        bbD: "Barbell Deadlift 5\u20136, then Band Pull-Apart 15. Rest 30\u201345s after the pair.", bbCues: ["Superset one, round one \u2014 barbell version. Barbell deadlift, five to six heavy reps. Then band pull-aparts, fifteen. Rest thirty to forty-five.", "Round two. Deadlift, then pull-aparts. Brace before every pull.", "Round three. Deadlift, then pull-aparts.", "Round four. Deadlift, then pull-aparts."] },
+      bbSwap: "Barbell Deadlift 5\u20136 instead of the one-arm row. Pull-aparts stay band/dumbbell.",
+      s2: { d: "Dumbbell Romanian Deadlift 8\u201310 (tempo 3-1-1) + Arnold Press 8\u201310 (RIR 1\u20132)", s: "Hips back, weights close. Press: rotate as you press.", segD: "Dumbbell Romanian Deadlift 8\u201310 at 3-1-1, then Arnold Press 8\u201310.", cues: ["Superset two, round one. Romanian deadlift, eight to ten at tempo \u2014 hips back, back flat. Then Arnold press, eight to ten.", "Round two. Deadlift, then press. Posterior chain, then shoulders.", "Round three. Deadlift, then press.", "Round four. Deadlift, then press. Finish strong."] },
+      fin: { d: "Dead Hang + lateral-raise drop set + Farmer Carry", s: "Hang from a bar if available; otherwise doorway stretch in its place", segs: [seg(60, "Finisher \u00b7 Dead Hang", "Dead hang 60s, or doorway stretch.", "Finisher. Dead hang, sixty seconds \u2014 grip and back decompression. No bar? Doorway stretch instead."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(80, "Finisher \u00b7 Drop-Set Raises", "Lateral raise drop set to near-failure.", "Lateral raise drop set \u2014 to form failure, drop lighter, go again."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(120, "Finisher \u00b7 Farmer Carry", "Farmer carry \u2014 final 120s.", "Farmer carry to finish, two minutes in total across this block. Tall and hard grip.")] },
+      cool: { t: "Hang + Stretch", d: "Dead hang or doorway stretch.", cue: "Done. Hang or stretch in the doorway. Let the back and shoulders decompress." }
+    });
+    var NEW_FRI = buildSess30({
+      name: "D \u00b7 Glutes + Hamstrings",
+      warm: { d: "Hip-hinge drill \u00d78, bodyweight reverse lunge \u00d76/leg, glute bridge \u00d710", sd: "Hip-hinge drill \u00d78 \u00b7 bodyweight reverse lunge \u00d76 per leg \u00b7 glute bridge \u00d710", cue: "Warm-up, two minutes. Hip-hinge drill, reverse lunges, glute bridges. Posterior chain today \u2014 glutes and hamstrings lead." },
+      s1: { d: "DB Romanian Deadlift 6\u20138 (heavy, tempo 3-1-1, RIR 1\u20132) + Hip Thrust / Glute Bridge 12\u201315", s: "Subs: backpack hinge. Hips back, soft knees, weights close to shins.", segD: "DB Romanian Deadlift 6\u20138, heavy at 3-1-1, then Hip Thrust / Glute Bridge 12\u201315. Rest 30\u201345s after the pair.", cues: ["Superset one, round one of four. Romanian deadlift, six to eight, heavy, three seconds down \u2014 hamstrings loaded. Then hip thrusts, twelve to fifteen, hard squeeze. Rest thirty to forty-five after the pair.", "Round two. Deadlift, then thrusts. Back flat, hips back.", "Round three. Deadlift, then thrusts.", "Round four, last one. Deadlift, then thrusts. One to two reps in reserve."],
+        bbD: "Barbell Romanian Deadlift 6\u20138, then Hip Thrust / Glute Bridge 12\u201315. Rest 30\u201345s after the pair.", bbCues: ["Superset one, round one \u2014 barbell version. Barbell Romanian deadlift, six to eight. Then hip thrusts. Rest thirty to forty-five.", "Round two. Deadlift, then thrusts. Brace hard.", "Round three. Deadlift, then thrusts.", "Round four. Deadlift, then thrusts."] },
+      bbSwap: "Barbell Romanian Deadlift 6\u20138 instead of the dumbbell Romanian deadlift. Hip thrusts stay as written.",
+      s2: { d: "Reverse Lunge 8/leg + Glute Bridge 12\u201315 (single-leg if strong)", s: "Heavier ankle weights for floor bridge work only \u2014 not for lunges.", segD: "Reverse Lunge 8 per leg, then Glute Bridge 12\u201315.", cues: ["Superset two, round one. Reverse lunges, eight per leg \u2014 long stride, glute drives you up. Then glute bridges, twelve to fifteen.", "Round two. Lunges, then bridges.", "Round three. Lunges, then bridges.", "Round four. Lunges, then bridges. Glutes finish it."] },
+      fin: { d: "Pause RDL (slow eccentric) + Side Plank core finisher", s: "Drop to a knee on the plank if form breaks down", segs: [seg(80, "Finisher \u00b7 Pause RDL 1", "Pause DB Romanian Deadlift \u2014 slow 3s lowering, set 1.", "Finisher. Pause Romanian deadlift, slow three-second lowering \u2014 hamstrings under control."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(80, "Finisher \u00b7 Pause RDL 2", "Pause DB Romanian Deadlift \u2014 set 2.", "Pause deadlift, set two. Same slow lowering."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(100, "Finisher \u00b7 Side Plank", "Side plank \u2014 hold each side, core finisher.", "Side plank to finish \u2014 hold each side, hips high, core tight.")] },
+      cool: { t: "Hip-Flexor Stretch", d: "Hip-flexor stretch, each side.", cue: "Done. Hip-flexor stretch, each side. Breathe easy." }
+    });
+    var NEW_SAT = buildSess30({
+      name: "E \u00b7 Shoulders + Arms/Chest Pump",
+      warm: { d: "Arm circles, band pull-apart \u00d710, wall push-up \u00d78, band curl \u00d710", sd: "Arm circles \u00b7 band pull-apart \u00d710 \u00b7 wall push-up \u00d78 \u00b7 band curl \u00d710", cue: "Warm-up, two minutes. Arm circles, pull-aparts, wall push-ups, band curls. Shoulders lead, arms and chest support." },
+      s1: { d: "Arnold Press 8\u201310 (tempo 3-1-1, RIR 1\u20132) + Lateral Raise 12\u201315 \u2014 drop set on final round", s: "Subs: overhead press \u00b7 band lateral raise.", segD: "Arnold Press 8\u201310 at 3-1-1, then Lateral Raise 12\u201315. Rest 30\u201345s after the pair.", cues: ["Superset one, round one of four. Arnold press, eight to ten at tempo. Then lateral raises, twelve to fifteen. Rest thirty to forty-five after the pair.", "Round two. Press, then raises. Strict raises.", "Round three. Press, then raises.", "Round four. Press, then drop set on the raises to near-failure."],
+        bbD: "Barbell Overhead Press 6\u20138, then Lateral Raise 12\u201315 (dumbbell). Rest 30\u201345s after the pair.", bbCues: ["Superset one, round one \u2014 barbell version. Barbell overhead press, six to eight. Then dumbbell lateral raises. Rest thirty to forty-five.", "Round two. Barbell press, then raises.", "Round three. Press, then raises.", "Round four. Press, then drop set on raises."] },
+      bbSwap: "Barbell Overhead Press 6\u20138 instead of the Arnold press. Lateral raises stay dumbbell.",
+      s2: { d: "Biceps Curl 10\u201312 + Close-Grip Push-Up 12\u201315 (or Chair Dip 10\u201312)", s: "Subs: backpack curl \u00b7 knee push-up if needed. Pike push-ups stay out \u2014 knee push-up is the substitute.", segD: "Biceps Curl 10\u201312, then Close-Grip Push-Up 12\u201315.", cues: ["Superset two, round one. Biceps curl, ten to twelve, elbows pinned. Then close-grip push-ups, twelve to fifteen \u2014 triceps and chest pump.", "Round two. Curl, then push-up. No swinging.", "Round three. Curl, then push-up.", "Round four. Curl, then push-up. Arms and chest finish full."] },
+      fin: { d: "Rear-Delt Fly + Farmer Carry finisher", s: "Sub: band reverse fly", segs: [seg(80, "Finisher \u00b7 Rear-Delt Fly", "Rear-Delt Fly 12\u201315 \u00d7 2 with a short pause between.", "Finisher. Rear-delt fly, twelve to fifteen, twice through with a short pause."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(80, "Finisher \u00b7 Farmer Carry 1", "Farmer carry \u2014 80s.", "Farmer carry, eighty seconds."), seg(20, "Finisher \u00b7 Rest", "Rest 20s.", "Rest, twenty seconds."), seg(100, "Finisher \u00b7 Farmer Carry 2", "Farmer carry \u2014 final 100s.", "Last carry, one hundred seconds. Tall posture to the end.")] },
+      cool: { t: "Stretch", d: "Full stretch and breathing.", cue: "Done. Full stretching and slow breathing." }
+    });
+
     function tplDay(id, day, short, sessObj) {
       var o = { id: id, day: day, short: short, walkMin: 40, walkKind: "standard", concept: "", episodes: [], audioTotal: "queue pending", recall: null };
       for (var k in sessObj) o[k] = sessObj[k];
@@ -1588,22 +1659,24 @@
     var ADV_TPL = [tplDay("mon", "Monday", "Mon", ADV_MON), tplDay("tue", "Tuesday", "Tue", ADV_TUE), DAYS[2], tplDay("thu", "Thursday", "Thu", ADV_THU), tplDay("fri", "Friday", "Fri", ADV_FRI), tplDay("sat", "Saturday", "Sat", ADV_SAT), DAYS[6]];
     INT_TPL[1].intervals = true; INT_TPL[4].intervals = true;
     ADV_TPL[1].intervals = true; ADV_TPL[4].intervals = true;
+    var NEW_TPL = [tplDay("mon", "Monday", "Mon", NEW_MON), tplDay("tue", "Tuesday", "Tue", NEW_TUE), DAYS[2], tplDay("thu", "Thursday", "Thu", NEW_THU), tplDay("fri", "Friday", "Fri", NEW_FRI), tplDay("sat", "Saturday", "Sat", NEW_SAT), DAYS[6]];
+    NEW_TPL[1].intervals = true; NEW_TPL[4].intervals = true;
 
     /* ---------- phase structure: week modifiers + concept roadmap ---------- */
-    var PHASE_NAMES = ["Beginner", "Intermediate", "Advanced"];
+    var PHASE_NAMES = ["Intense Muscle-Building Program", "Intense Muscle-Building Program", "Intense Muscle-Building Program"];
     var WEEK_MODS = [
-      [ { label: "Base week", focus: "Learn the moves. Keep 3 reps in reserve — the shape of the week matters more than load." },
-        { label: "Add a little", focus: "Add 1 rep per set, or +2–5 lb, on any exercise where last week finished with 3+ reps in reserve. Walks unchanged; Tue/Fri faster intervals if you skipped them." },
-        { label: "Work closer", focus: "Work at 2 reps in reserve and slow the lowering phase to a 3-second eccentric on the main lifts. Brisk walk holds RPE 5–6 — the talk test still rules." },
-        { label: "Deload", focus: "Back off to 4 reps in reserve and drop one round from each superset. Walks stay full length — the audio queue is the point this week, not the load." } ],
-      [ { label: "New variations", focus: "Learn the harder variations: Bulgarian split squats, Arnold press, incline curls, weighted dips. Tempo 3-1-1 on main lifts; keep 3 reps in reserve." },
-        { label: "Add load", focus: "+2–5 lb or +1 rep on the main lifts wherever week 1 finished clean. Drop sets stay on the final round only." },
-        { label: "Volume push", focus: "Work at 2 reps in reserve. Where a session lists a drop set or myo-style finish, it stays — nothing else grows this week. Tempo stays 3-1-1." },
-        { label: "Deload", focus: "4 reps in reserve, drop one round from each superset, no drop sets. Walks stay full length." } ],
-      [ { label: "Intensity on", focus: "Rest-pause, myo-reps, 1.5 reps and triple supersets exactly as written. 2 reps in reserve on straight sets. This week's 10×10 lite lift: Overhead Press (Monday finisher)." },
-        { label: "Add load", focus: "Heavier main lifts; the techniques stay exactly as written. This week's 10×10 lite lift: Goblet Squat (Tuesday finisher)." },
-        { label: "Peak week", focus: "The hardest week of the program: 1 rep in reserve on final sets, every technique on. This week's 10×10 lite lift: Biceps Curl (Thursday finisher). Sleep and food carry this week." },
-        { label: "Deload & test", focus: "Deload Mon–Wed: 4 reps in reserve, techniques off. Test Thu–Sat: max strict reps at your current working weight — overhead press Thu, goblet squat Fri, curl Sat. Note the numbers; they set the loads if you loop into maintenance." } ]
+      [ { label: "Build · RIR 2", focus: "Intense program, week 1 of the 4-week cycle. Main lifts at 2 reps in reserve, tempo 3-1-1. Learn the loads for the new 30-minute sessions." },
+        { label: "Add load", focus: "Add 1 rep per set, or +2–5 lb, on any main lift where last week finished clean. Drop sets stay on the final round only." },
+        { label: "Intensity week", focus: "Hardest week: 1 rep in reserve on final sets, drop sets and rest-pause finishers exactly as written. Tempo stays 3-1-1." },
+        { label: "Deload", focus: "Back off to 4 reps in reserve and about 60% volume — drop one round from each superset, no drop sets. Walks stay full length." } ],
+      [ { label: "Build · RIR 2", focus: "Intense program, week 1 of the 4-week cycle. Main lifts at 2 reps in reserve, tempo 3-1-1. Learn the loads for the new 30-minute sessions." },
+        { label: "Add load", focus: "Add 1 rep per set, or +2–5 lb, on any main lift where last week finished clean. Drop sets stay on the final round only." },
+        { label: "Intensity week", focus: "Hardest week: 1 rep in reserve on final sets, drop sets and rest-pause finishers exactly as written. Tempo stays 3-1-1." },
+        { label: "Deload", focus: "Back off to 4 reps in reserve and about 60% volume — drop one round from each superset, no drop sets. Walks stay full length." } ],
+      [ { label: "Build · RIR 2", focus: "Intense program, week 1 of the 4-week cycle. Main lifts at 2 reps in reserve, tempo 3-1-1. Learn the loads for the new 30-minute sessions." },
+        { label: "Add load", focus: "Add 1 rep per set, or +2–5 lb, on any main lift where last week finished clean. Drop sets stay on the final round only." },
+        { label: "Intensity week", focus: "Hardest week: 1 rep in reserve on final sets, drop sets and rest-pause finishers exactly as written. Tempo stays 3-1-1." },
+        { label: "Deload", focus: "Back off to 4 reps in reserve and about 60% volume — drop one round from each superset, no drop sets. Walks stay full length." } ]
     ];
     var CONCEPTS = [
       [ null,
@@ -1621,7 +1694,7 @@
     ];
     /* Advanced rotating 10×10 (German-volume-lite) finisher, by week */
     var GVT = [{ d: 0, lift: "Overhead Press" }, { d: 1, lift: "Goblet Squat" }, { d: 3, lift: "Biceps Curl" }, null];
-    var TPLS = [[DAYS, DAYS, DAYS, DAYS], [INT_TPL, INT_TPL, INT_TPL, INT_TPL], [ADV_TPL, ADV_TPL, ADV_TPL, ADV_TPL]];
+    var TPLS = [[NEW_TPL, NEW_TPL, NEW_TPL, NEW_TPL], [NEW_TPL, NEW_TPL, NEW_TPL, NEW_TPL], [NEW_TPL, NEW_TPL, NEW_TPL, NEW_TPL]];
     function genericRecall(concept) {
       return "Name the three load-bearing ideas from today's concept — " + concept + " — and the one trade-off you would argue out loud.";
     }
@@ -4371,7 +4444,7 @@
               audioTotal: isW1 ? tpl.audioTotal : (qeps.length ? qTotal(qeps) : "queue pending"),
               gvt: null
             };
-            if (p === 2) {
+            if (false) {
               var g = GVT[w];
               if (g && g.d === d && !tpl.rest) {
                 pd.gvt = g.lift;
@@ -4841,7 +4914,7 @@
     }
     function phaseWeekN() { return Math.floor(phaseElapsedDays() / 7) + 1; }
     function phaseComplete(p) { var pp = phasePortions(p); return pp.total > 0 && pp.done >= pp.total; }
-    function canAdvance() { return phaseComplete(store.phase) && phaseElapsedDays() >= 14; }
+    function canAdvance() { return false; }
     function blocksAll(day, type) {
       var st = store.days[day.id];
       var arr = type === "s" ? st.sBlocks : st.wBlocks;
@@ -5349,7 +5422,7 @@
       return '<div class="chunk' + (completeS ? ' is-done' : '') + (collapsedS ? ' is-collapsed' : '') + (isNext && !completeS ? ' is-next' : '') + '" id="chunk-s-' + day.id + '">' +
         '<div class="chunk-top sec-head" data-sec-toggle="' + key + '" data-sec-default="' + (completeS ? '1' : '0') + '">' +
           '<div class="sec-head-main"><span class="chunk-tag tag-s">Strength</span><div class="sec-head-title"><h3>' + day.strengthName + '</h3>' + (catchText ? '<span class="catch-chip">' + catchText + '</span>' : '') + '</div></div>' +
-          '<div class="sec-head-right"><div class="sec-head-meta">' + (completeS ? '<span class="sec-done">✓ Done</span>' : '') + '<span class="mins">20 min</span></div>' + chevBtnHTML(key, bodyId, "Strength — " + day.strengthName, collapsedS) + '</div>' +
+          '<div class="sec-head-right"><div class="sec-head-meta">' + (completeS ? '<span class="sec-done">✓ Done</span>' : '') + '<span class="mins">30 min</span></div>' + chevBtnHTML(key, bodyId, "Strength — " + day.strengthName, collapsedS) + '</div>' +
         '</div>' +
         '<div class="chunk-body" id="' + bodyId + '">' +
         catchNote +
@@ -5521,7 +5594,7 @@
       var first = asg[0].date, last = asg[6].date, today = todayDate();
       var range = $("calRange");
       var wkN = phaseWeekN();
-      if (range) range.textContent = PHASE_NAMES[store.phase] + " · Week " + wkN + (wkN > 4 ? " — finishing the phase" : " of 4") + " · " + MONTH_S[first.getMonth()] + " " + first.getDate() + " – " + (last.getMonth() === first.getMonth() ? "" : MONTH_S[last.getMonth()] + " ") + last.getDate();
+      if (range) range.textContent = PHASE_NAMES[store.phase] + " \u00b7 Week " + (((wkN - 1) % 4) + 1) + " of 4" + " \u00b7 " + MONTH_S[first.getMonth()] + " " + first.getDate() + " \u2013 " + (last.getMonth() === first.getMonth() ? "" : MONTH_S[last.getMonth()] + " ") + last.getDate();
       strip.innerHTML = asg.map(function (a, j) {
         var D = a.date;
         var isToday = sameDay(D, today), isPast = D < today;
@@ -5565,81 +5638,57 @@
     function renderPhase() {
       var bar = $("phaseBar"), banner = $("phaseBanner");
       if (!bar) return;
-      var p = store.phase, pp = phasePortions(p);
-      var pct = pp.total ? Math.floor(pp.done / pp.total * 100) : 0;
-      var wkN = phaseWeekN(), elapsed = phaseElapsedDays();
-      var maint = p === 2 && store.maintRounds > 0;
+      var elapsed = phaseElapsedDays();
+      var wkN = Math.floor((elapsed % 28) / 7) + 1;
+      var done = 0, total = 0;
+      // overall portions across the single program
+      var allDone = 0, allTotal = 0;
+      for (var pi = 0; pi < 3; pi++) { var q = phasePortions(pi); allDone += q.done; allTotal += q.total; }
+      var pct = allTotal ? Math.floor(allDone / allTotal * 100) : 0;
       bar.innerHTML =
-        '<div class="pb-row"><span class="ph-name">' + PHASE_NAMES[p] + (maint ? ' · Maintenance' : '') + '</span>' +
-        '<span class="ph-week">Week ' + wkN + (wkN > 4 ? ' — finishing the phase' : ' of 4') + '</span>' +
+        '<div class="pb-row"><span class="ph-name">Intense Muscle-Building Program</span>' +
+        '<span class="ph-week">Week ' + wkN + ' of 4</span>' +
         '<span class="ph-pct">' + pct + '%<small> of portions</small></span></div>' +
         '<div class="bar"><i class="s" style="width:' + pct + '%"></i></div>' +
-        '<p class="ph-sub"><strong>' + pp.done + ' / ' + pp.total + ' portions</strong> ticked in this phase · day ' + (elapsed + 1) + ' of the phase' +
-        (maint ? ' · maintenance round ' + store.maintRounds + ' — the Advanced weeks on repeat' : '') +
-        (p < 2 ? ' · <strong>' + PHASE_NAMES[p + 1] + '</strong> unlocks at 100% of portions and 14+ days in phase' : ' · the final phase') +
-        '</p>';
-      if (!banner) return;
-      var complete = pp.total > 0 && pp.done >= pp.total;
-      if (complete && elapsed >= 14) {
-        banner.hidden = false;
-        banner.className = "phase-banner";
-        if (p < 2) {
-          banner.innerHTML = '<span><strong>' + PHASE_NAMES[p] + ' complete.</strong> Every portion ticked, and the two-week minimum is in — ' + PHASE_NAMES[p + 1] + ' is unlocked.</span>' +
-            '<button data-advance="1">Start ' + PHASE_NAMES[p + 1] + ' →</button>';
-        } else {
-          banner.innerHTML = '<span><strong>Program complete.</strong> Beginner, Intermediate and Advanced — every portion of all three phases, done. Maintenance loops the Advanced weeks from here.</span>' +
-            '<button data-maint="1">Start maintenance round ' + (store.maintRounds + 1) + ' →</button>';
-        }
-      } else if (complete && elapsed < 14) {
-        banner.hidden = false;
-        banner.className = "phase-banner info";
-        banner.innerHTML = '<span><strong>Every portion in ' + PHASE_NAMES[p] + ' is ticked.</strong> ' + (p < 2 ? PHASE_NAMES[p + 1] : 'The finish') + ' unlocks after 14 full days in the phase (day 15) — you are on day ' + (elapsed + 1) + '. Use the remaining days to consolidate: repeat this week\'s sessions light, or rest.</span>';
-      } else {
-        banner.hidden = true;
-        banner.innerHTML = "";
-      }
+        '<p class="ph-sub"><strong>' + allDone + ' / ' + allTotal + ' portions</strong> ticked · 30-min strength · shoulders, back, legs, glutes and hamstrings lead</p>';
+      if (banner) { banner.hidden = true; banner.innerHTML = ""; }
     }
 
     /* =============== PROGRAM OVERVIEW (all 3 phases, previewable) =============== */
     function renderOverview() {
       var host = $("overview");
       if (!host) return;
-      var ppOv = phasePortions(store.phase);
-      var sig = store.phase + "|" + store.maintRounds + "|" + ppOv.done + "/" + ppOv.total + "|" + (previewSel ? previewSel.p + ":" + previewSel.w + ":" + previewSel.d : "-");
+      var sig = "single|" + (previewSel ? previewSel.w + ":" + previewSel.d : "-");
+      // include done count so it refreshes
+      var dc = 0; for (var di = 0; di < PLAN.length; di++) { var st0 = store.days[PLAN[di].id]; if (st0 && st0.sDone) dc++; }
+      sig += "|" + dc;
       if (sig === ovSig) return;
       ovSig = sig;
-      var html = "";
-      for (var p = 0; p < 3; p++) {
-        var isCur = p === store.phase, isDone = p < store.phase || (p === 2 && store.maintRounds > 0 && phaseComplete(2));
-        var status = isCur
-          ? (p === 2 && store.maintRounds > 0 ? "Maintenance · round " + store.maintRounds : "Current phase")
-          : (isDone ? "Complete ✓" : "Locked");
-        var open = typeof ovOpen[p] === "boolean" ? ovOpen[p] : false;
-        html += '<div class="ov-phase"><button class="ov-head" data-ovtoggle="' + p + '" aria-expanded="' + open + '">' +
-          '<span class="ov-name">' + PHASE_NAMES[p] + '</span>' +
-          '<span class="ov-status' + (isCur ? " cur" : (isDone ? " done" : "")) + '">' + status + '</span>' +
-          '<span class="ov-meta">4 week-templates · unlocks at 100% + 14 days</span>' +
-          '<span class="ov-caret">' + (open ? "–" : "+") + '</span></button>';
-        if (open) {
-          html += '<div class="ov-body">';
-          for (var w = 0; w < 4; w++) {
-            var mod = WEEK_MODS[p][w];
-            html += '<div class="ov-week"><h4>Week ' + (w + 1) + ' — ' + mod.label + '</h4><p class="ov-focus">' + mod.focus + '</p><div class="ov-days">';
-            for (var d = 0; d < 7; d++) {
-              var pd = PLAN[p * 28 + w * 7 + d];
-              var sess = pd.rest ? "Rest day" : pd.strengthName;
-              html += '<button class="ov-day" data-preview="' + p + ':' + w + ':' + d + '">' +
-                '<span class="od-d">' + pd.short + '</span>' +
-                '<span class="od-s">' + sess + (pd.gvt ? ' · 10×10: ' + pd.gvt : '') + '</span>' +
-                '<span class="od-c">' + pd.concept + '</span>' +
-                '<span class="od-open">Preview →</span></button>';
-            }
-            html += '</div></div>';
+      var open = typeof ovOpen[0] === "boolean" ? ovOpen[0] : true;
+      var html = '<div class="ov-phase"><button class="ov-head" data-ovtoggle="0" aria-expanded="' + open + '">' +
+        '<span class="ov-name">Intense Muscle-Building Program</span>' +
+        '<span class="ov-status cur">Current program</span>' +
+        '<span style="font-size:13.5px;color:var(--muted);">4-week cycle · 30-min strength</span>' +
+        '<span class="ov-caret">' + (open ? "–" : "+") + '</span></button>';
+      if (open) {
+        html += '<div class="ov-body">';
+        for (var w = 0; w < 4; w++) {
+          var mod = WEEK_MODS[0][w];
+          html += '<div class="ov-week"><h4>Week ' + (w + 1) + ' — ' + mod.label + '</h4><p class="ov-focus">' + mod.focus + '</p><div class="ov-days">';
+          for (var d = 0; d < 7; d++) {
+            var pd = PLAN[w * 7 + d];
+            var sess = pd.rest ? "Rest day" : pd.strengthName;
+            html += '<button class="ov-day" data-preview="0:' + w + ':' + d + '">' +
+              '<span class="od-d">' + pd.short + '</span>' +
+              '<span class="od-s">' + sess + '</span>' +
+              '<span class="od-c">' + pd.concept + '</span>' +
+              '<span class="od-open">Preview →</span></button>';
           }
-          html += '</div>';
+          html += '</div></div>';
         }
         html += '</div>';
       }
+      html += '</div>';
       host.innerHTML = html;
     }
 
@@ -6303,7 +6352,7 @@
       var day = dayById(dayId);
       return {
         dayId: dayId, type: type, running: false,
-        total: type === "s" ? 1200 : day.walkMin * 60,
+        total: type === "s" ? 1800 : day.walkMin * 60,
         elapsed: 0, lastTick: 0, segIdx: -1, phaseIdx: -1,
         cues: { start: false, half: false, five: false },
         soundKey: "",
@@ -6338,7 +6387,7 @@
         var segs0 = activeSegments(day);
         if (!sess.cues.start) {
           sess.cues.start = true;
-          speak(day.day + " strength: " + day.strengthName + ". Twenty minutes. " + (store.days[day.id].bb && day.bbSeg ? "Barbell version today. " : "") + "Today's concept is " + lDay.concept + " — the podcast runs between my cues. " + segs0[0].cue);
+          speak(day.day + " strength: " + day.strengthName + ". Thirty minutes. " + (store.days[day.id].bb && day.bbSeg ? "Barbell version today. " : "") + "Today's concept is " + lDay.concept + " — the podcast runs between my cues. " + segs0[0].cue);
           sess.segIdx = 0;
         } else if (sess.segIdx >= 0) {
           speak("Back to it. " + segs0[sess.segIdx].name + ".");
