@@ -441,6 +441,19 @@
       .ref section.wgt { margin: 0; border: none; background: transparent; padding: var(--space-4) 0 var(--card-pad); border-radius: 0; }
       .ref section.wgt h2 { display: none; }
 
+      /* ---------- warm-up / cool-down / mobility routine panels (display-only) ---------- */
+      .wu-safety { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); margin: 0 0 var(--space-3); }
+      .wu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+      .wu-row { display: flex; gap: var(--space-3); align-items: flex-start; background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3); }
+      .wu-media { flex: none; width: 112px; }
+      .wu-media img { width: 100%; height: auto; display: block; border-radius: var(--radius-sm); background: var(--panel-2); }
+      .wu-text { min-width: 0; }
+      .wu-name { font-weight: 700; font-size: var(--text-sm); line-height: var(--leading-base); }
+      .wu-dose { color: var(--muted); font-size: var(--text-sm); }
+      .wu-cue { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
+      .wu-noimg { display: flex; align-items: center; }
+      @media (max-width: 480px) { .wu-media { width: 88px; } }
+
       /* ---------- daily tracking / auto-adjust ---------- */
       .shift-note {
         margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--muted); line-height: var(--leading-base);
@@ -730,6 +743,17 @@
         <p class="shift-note" id="shiftNote" hidden></p>
 
       <main id="days"></main>
+
+      <details class="ref" open><summary>Squat Mobility — 10 min, 3x/week</summary>
+        <div class="ref-body">
+          <ol class="wu-list">
+            <li class="wu-row"><span class="wu-media"><img class="ex-anim" src="https://exercisegif.com/gifs/couch-stretch/couch-stretch-male.gif" alt="Couch stretch demo" loading="lazy" referrerpolicy="no-referrer" /></span><div class="wu-text"><div class="wu-name">Couch stretch</div><div class="wu-dose">1 min per side</div><p class="wu-cue">Back knee up against a couch or wall, other foot flat in front. Stand tall and tuck your tailbone.</p></div></li>
+            <li class="wu-row"><span class="wu-media"><img class="ex-anim" src="https://exercisegif.com/gifs/pigeon-pose/pigeon-pose-male.gif" alt="Pigeon hold demo" loading="lazy" referrerpolicy="no-referrer" /></span><div class="wu-text"><div class="wu-name">Pigeon or 90/90 hold</div><div class="wu-dose">1 min per side</div><p class="wu-cue">Front shin across the mat, back leg long behind you. Sit tall. Use seated 90/90 instead if the knee pinches.</p></div></li>
+            <li class="wu-row"><span class="wu-media"><img class="ex-anim" src="https://files.leadconnectorhq.com/file/6b060a15465ec0caaa057ea0/kneesiology-cover-nb-deep-squat-hold.jpg" alt="Assisted deep squat hold demo" loading="lazy" referrerpolicy="no-referrer" /></span><div class="wu-text"><div class="wu-name">Deep squat hold practice</div><div class="wu-dose">a few easy holds</div><p class="wu-cue">Hold a doorframe and sink low with heels down. Breathe slow and rest between holds.</p></div></li>
+            <li class="wu-row"><span class="wu-media"><img class="ex-anim" src="https://www.strengthlog.com/wp-content/uploads/2025/06/tibialis-raises-ezgif.com-optimize.gif" alt="Wall tibialis raise demo" loading="lazy" referrerpolicy="no-referrer" /></span><div class="wu-text"><div class="wu-name">Wall tibialis raises</div><div class="wu-dose">15 reps</div><p class="wu-cue">Back flat on a wall, heels a step out. Pull your toes up to your shins, then lower slow.</p></div></li>
+          </ol>
+        </div>
+      </details>
       </div>
 
       <div class="view view-metrics" id="view-metrics" role="tabpanel" aria-labelledby="tabMetrics" hidden>
@@ -5719,6 +5743,44 @@
         '<button class="btn mark-btn' + (complete ? ' done' : '') + '" data-markday="1" data-marks="' + (sDay ? sDay.id : '') + '" data-markc="' + cDay.id + '" data-markl="' + lDay.id + '">' + (complete ? '✓ Day done — undo' : 'Mark day done') + '</button>' +
         '</div>';
     }
+    /* =============== WARM-UP / COOL-DOWN (display-only: no ticks, no timers, no storage) =============== */
+    var WARMUP = [
+      { n: "Easy flat walk", d: "2 min", cue: "Walk at an easy pace you could chat through. Stand tall and swing your arms.", img: null },
+      { n: "Ankle rocks / knee-to-wall", d: "8 per side", cue: "Face a wall in a half-kneel. Rock the front knee forward until it just touches the wall. Keep the heel down.", img: "https://apexmovement.com/wp-content/uploads/2021/09/ezgif.com-gif-maker__89_.gif" },
+      { n: "Leg swings, front-to-back and side-to-side", d: "10 each", cue: "Hold a wall. Swing one leg forward and back like a pendulum, then turn and swing it side to side. Start small and let the range grow.", img: "https://www.strengthlog.com/wp-content/uploads/2026/09/leg-swings.gif" },
+      { n: "Hip 90/90 rotations", d: "6 per side", cue: "Sit with both knees bent 90 degrees, one leg in front and one to the side. Lift the knees and rotate both legs to the other side.", img: "https://exercisegif.com/gifs/90-90-hip-switch/90-90-hip-switch-male.gif" },
+      { n: "Glute bridge", d: "10 reps", cue: "Lie on your back, knees bent, feet flat. Push through your heels and lift your hips. Squeeze your glutes at the top.", img: "https://i.pinimg.com/originals/db/48/fc/db48fcc18d7164800d0186287cb92fcf.gif" },
+      { n: "Bodyweight good-morning", d: "8 reps", cue: "Stand tall with soft knees. Push your hips back and tip your chest forward with a flat back. Squeeze your glutes to stand.", img: "https://exercisegif.com/gifs/hip-hinge/hip-hinge-male.gif" },
+      { n: "Assisted deep squat hold", d: "20-30 sec x 2", cue: "Face a doorframe and hold it with both hands. Sink into the deepest squat you can with heels down. Rest, then repeat.", img: "https://files.leadconnectorhq.com/file/6b060a15465ec0caaa057ea0/kneesiology-cover-nb-deep-squat-hold.jpg" },
+      { n: "Band monster walk / lateral band steps", d: "10 per side", cue: "Loop a band above your knees and sit into a quarter-squat. Step sideways without letting your knees cave in.", img: "https://media.post.rvohealth.io/wp-content/uploads/sites/2/2020/06/GRT-2.09.BandedMonsterWalk.gif" }
+    ];
+    var COOLDOWN = [
+      { n: "Slow flat walk", d: "2 min, slowing down", cue: "Walk easy and let your pace drop over the two minutes. Breathe slow through your nose.", img: null },
+      { n: "Calf stretch, straight knee", d: "30-45 sec per side", cue: "Hands on a wall, one leg back with the heel down and knee straight. Lean in until the upper calf pulls.", img: "https://philahomeopathy.com/wp-content/uploads/2024/10/Standing-Calf-stretch.gif" },
+      { n: "Calf stretch, bent knee", d: "30 sec per side", cue: "Same position, now bend the back knee. You should feel the stretch lower, near the Achilles.", img: "https://philahomeopathy.com/wp-content/uploads/2024/10/Standing-Calf-stretch.gif" },
+      { n: "Standing quad stretch", d: "30 sec per side", cue: "Hold a wall for balance. Pull one foot up to your seat. Stand tall with knees together.", img: "https://cdn.jefit.com/assets/img/exercises/gifs/921.gif" },
+      { n: "Standing hip-flexor stretch", d: "30-45 sec per side", cue: "Step into a split stance. Tuck your tailbone, squeeze the back glute, and shift your hips forward.", img: "https://www.strengthlog.com/wp-content/uploads/2026/09/standing-hip-flexor-stretch.jpg" },
+      { n: "Figure-4 glute stretch", d: "30-45 sec per side", cue: "Lie on your back and cross one ankle over the other knee. Pull the bottom leg toward you until the glute pulls.", img: "https://cdn.jefit.com/assets/img/exercises/gifs/384.gif" },
+      { n: "Lying hamstring stretch with strap or towel", d: "30 sec per side", cue: "Lie on your back and loop a strap over one foot. Straighten the leg up and ease it toward you.", img: "https://exercisegif.com/gifs/band-hamstring-stretch/band-hamstring-stretch-male.gif" }
+    ];
+    function routineRows(items) {
+      return items.map(function (it) {
+        var media = it.img ? '<span class="wu-media"><img class="ex-anim" src="' + it.img + '" alt="' + escHTML(it.n) + ' demo" loading="lazy" referrerpolicy="no-referrer" /></span>' : '';
+        return '<li class="wu-row">' + media +
+          '<div class="wu-text"><div class="wu-name">' + escHTML(it.n) + '</div>' +
+          '<div class="wu-dose">' + escHTML(it.d) + '</div>' +
+          '<p class="wu-cue">' + escHTML(it.cue) + '</p></div></li>';
+      }).join("");
+    }
+    function warmUpHTML() {
+      return '<details class="ref" open><summary>Warm-Up — 6 min</summary><div class="ref-body">' +
+        '<p class="wu-safety"><span class="safety">Skip the leg drills and get the knee checked</span> if you have tingling in the outer shin or top of the foot, pain above 3/10, swelling, or dizziness. Never foam-roll or press the bony bump just below the outer knee.</p>' +
+        '<ol class="wu-list">' + routineRows(WARMUP) + '</ol></div></details>';
+    }
+    function coolDownHTML() {
+      return '<details class="ref" open><summary>Cool-Down — 5-7 min</summary><div class="ref-body">' +
+        '<ol class="wu-list">' + routineRows(COOLDOWN) + '</ol></div></details>';
+    }
     function daySectionHTML(view, headName, dateText, chipsHTML) {
       var ctx = view.ctxDay, lDay = view.lDay;
       var mod = WEEK_MODS[ctx.phase][ctx.week];
@@ -5736,7 +5798,9 @@
         '<p class="week-mod"><strong>' + PHASE_NAMES[ctx.phase] + ' · Week ' + (ctx.week + 1) + ' — ' + mod.label + '.</strong> ' + mod.focus + '</p>' +
         (view.fullRest ? '' : '<p class="wgt-tag"><strong>Wrist / ankle weights:</strong> ' + WEIGHT_TAG[(view.sDay || ctx).base] + '</p>') +
         dayStatusHTML(view) +
+        (view.fullRest ? '' : warmUpHTML()) +
         '<div class="chunks">' + (view.fullRest ? fullRestChunkHTML(view.secId) : (view.sDay ? strengthChunkHTML(view.sDay, sChip, nextTrack === "s") : restChunkHTML(view.cDay)) + walkChunkHTML(view.cDay, nextTrack === "w")) + '</div>' +
+        (view.fullRest ? '' : coolDownHTML()) +
         queueHTML(lDay, lChip, nextTrack === "l") +
         studyLinksHTML(lDay) +
         recallHTML(lDay) +
